@@ -3989,6 +3989,28 @@ body, .main-container, section {
     .work-tiles ul {
         grid-template-columns: minmax(0, 1fr);
     }
+
+    .work-tiles ul li .single-tile-wrap {
+        padding-bottom: clamp(2.25rem, 8vw, 3rem);
+    }
+
+    .work-tiles ul li a {
+        column-gap: .85rem;
+    }
+
+    .work-tiles ul li a h4 {
+        line-height: 1.1;
+    }
+
+    .work-tiles ul li a .flex-col:nth-child(3) {
+        font-size: .9em;
+        line-height: 1.5;
+    }
+
+    .work-tiles ul li a .flex-col:nth-child(4) {
+        align-self: end;
+        font-size: .9em;
+    }
 }
 
 .work-tiles ul li a {
