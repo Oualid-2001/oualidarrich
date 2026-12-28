@@ -20,7 +20,7 @@
 
 @font-face {
     font-family: 'Dennis Sans';
-    src: url('../fonts/NeueMontreal-Regular.otf') format('opentype');
+    src: url('assets/fonts/NeueMontreal-Regular.otf') format('opentype');
     font-weight: 450;
     font-style: normal;
     font-display: auto;

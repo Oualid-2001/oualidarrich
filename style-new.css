@@ -1,9 +1,11 @@
-/* ------------------------- Style Â® Code by Oualid -------------------------------------------------- */
+/* ------------------------- Style Â® Code by Walid -------------------------------------------------- */
 
 main {
    box-sizing: border-box;
-   overflow: hidden;
-   width: 100vw;
+   overflow-x: clip;
+   overflow-y: visible;
+   width: 100%;
+   max-width: 100%;
    position: fixed;
    height: 100%;
    background: var(--color-white);
@@ -23,7 +25,8 @@ main {
 
 .main-wrap {
    box-sizing: border-box;
-   width: 100vw;
+   width: 100%;
+   max-width: 100%;
    will-change: transform;
    position: fixed;
 }
@@ -217,7 +220,7 @@ main.touch .main-wrap {
    display: none;
 }
 
-@media screen and (max-width: 540px){ 
+@media screen and (max-width: 720px){
 
    .nav-bar {
       padding: calc(var(--gap-padding) / 1) calc(var(--gap-padding) * .5) calc(var(--gap-padding) / 1) calc(var(--gap-padding) * .33);
@@ -947,21 +950,28 @@ main.touch .main-wrap {
 
 .home-intro {
    padding-bottom: calc(var(--section-padding) * .66);
+   position: relative;
+   z-index: 2;
+   isolation: isolate;
 }
 
 .home-intro .flex-col:nth-child(1) {
    width: 70%;
    padding-right: var(--gap-padding);
+   min-width: 0;
 }
 
 .home-intro .flex-col:nth-child(2) {
    width: 30%;
    padding-left: var(--gap-padding);
+   min-width: 0;
 }
 
 .home-intro .flex-col:nth-child(2) .btn {
    position: absolute;
    top: 80%;
+   z-index: 3;
+   pointer-events: auto;
 }
 
 .home-intro .flex-col:nth-child(2) p {
@@ -1005,7 +1015,13 @@ main.touch .main-wrap {
       top: unset;
       bottom: 0;
       right: 0;
-      transform: translate(-20%, 50%);
+      transform: none;
+      z-index: 3;
+      pointer-events: auto;
+   }
+
+   .home-intro .flex-col:nth-child(2) {
+      padding-bottom: clamp(9em, 12vw, 11em);
    }
 }
 
@@ -1031,11 +1047,13 @@ main.touch .main-wrap {
 .work-grid .work-items .flex-col:nth-child(1) {
    padding-left: calc(var(--container-padding) * 1);
    width: 44%;
+   min-width: 0;
 }
 
 .work-grid .work-items .flex-col:nth-child(2) {
    width: 20%;
    padding-top: .25em;
+   min-width: 0;
 }
 
 .work-grid .work-items .flex-col:nth-child(3) {
@@ -1108,6 +1126,7 @@ main.touch .main-wrap {
 .large-work-grid .work-items .flex-col:nth-child(1) {
    padding-left: calc(var(--container-padding) * 1);
    width: 70%;
+   min-width: 0;
 }
 
 .large-work-grid .work-items .flex-col:nth-child(2) {
@@ -1115,6 +1134,7 @@ main.touch .main-wrap {
    padding-left: var(--gap-padding);
    padding-top: 1em;
    padding-right: calc(var(--container-padding) * .5);
+   min-width: 0;
 }
 
 @media screen and (max-width: 1024px) {
@@ -1424,17 +1444,18 @@ main.touch .main-wrap {
 
 .work-tiles ul {
    width: 100%;
-   display: flex;
-   flex-wrap: wrap;
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
    position: relative;
    padding-top: var(--gap-padding);
 }
 
 .work-tiles ul li {
    display: block;
-   width: 50%;
+   width: auto;
+   min-width: 0;
    position: relative;
-   overflow: hidden;
+   overflow: visible;
    height: 0;
    width: 0;
    transform: translateY(0%) rotate(0.001deg) scale(1);
@@ -1443,7 +1464,7 @@ main.touch .main-wrap {
 
 .work-tiles ul li.visible {
    height: auto;
-   width: 50%;
+   width: auto;
 }
 
 .work-tiles ul li.tile-fade-out {
@@ -1459,6 +1480,7 @@ main.touch .main-wrap {
 
 .work-tiles ul li .single-tile-wrap {
    width: 100%;
+   min-width: 0;
    padding-bottom: calc(var(--section-padding) * 1);
    padding-left: calc(var(--container-padding) * .25);
    padding-right: calc(var(--container-padding) * .25);
@@ -1469,6 +1491,7 @@ main.touch .main-wrap {
    color: unset;
    text-decoration: unset;
    overflow: hidden;
+   min-width: 0;
 }
 
 .work-tiles ul li a .flex-col:nth-child(1) {
@@ -1531,6 +1554,7 @@ main.touch .main-wrap {
    position: relative;
    display: block;
    padding: .1em 0;
+   overflow-wrap: anywhere;
 }
 
 @media screen and (max-width: 1024px) {
@@ -3896,14 +3920,102 @@ main.touch .case-intro-image .btn-wrap {
         /* Time display */
         #timeSpan { color: var(--color-gray); }
 /* f style-new.css */
+html,
+body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
 body, .main-container, section {
     background-color: #ffffff; /* Awla ay lawn msta3mel f l-design */
     position: relative;
     z-index: 1;
-/* Ila kanti dayr class smiytha .about-page awla section smiyto about */
-#about, .about-section {
+}
+
+#about {
     background-color: #ffffff; 
-    z-index: 10; /* Bach t-koun l-foq */
+    z-index: 20;
     position: relative;
-    overflow: hidden; /* Bach t-mseh ay haja kharja 3la l-itār */
-}} 
+}
+
+.row,
+.flex-col {
+    min-width: 0;
+}
+
+.work-grid {
+    position: relative;
+    z-index: 1;
+}
+
+.work-tiles ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.work-tiles ul li,
+.work-tiles ul li.visible {
+    width: auto;
+    min-width: 0;
+    overflow: visible;
+}
+
+.work-tiles ul li a,
+.work-tiles ul li .single-tile-wrap,
+.work-tiles ul li a .flex-col {
+    min-width: 0;
+}
+
+.large-work-grid .work-items h4 {
+    font-size: clamp(2rem, 5.25vw, 6rem);
+}
+
+.work-grid .work-items h4 span,
+.work-tiles ul li a h4 span {
+    overflow-wrap: anywhere;
+}
+
+.large-work-grid .grid-sub-title h2 {
+    margin: 0;
+    width: 100%;
+    font-size: .6em;
+    line-height: 1.065;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    opacity: .5;
+}
+
+@media screen and (max-width: 620px) {
+    .work-tiles ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.work-tiles ul li a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+}
+
+.work-tiles ul li a .flex-col:nth-child(1),
+.work-tiles ul li a .flex-col:nth-child(2) {
+    grid-column: 1 / -1;
+    width: auto;
+}
+
+.work-tiles ul li a .flex-col:nth-child(3),
+.work-tiles ul li a .flex-col:nth-child(4) {
+    display: block;
+    width: auto;
+}
+
+.work-tiles ul li a .flex-col:nth-child(4) {
+    padding-left: 1em;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.btn-link.btn-left-top .cbd {
+    display: flex;
+    gap: .21em;
+}

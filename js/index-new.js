@@ -507,6 +507,9 @@ function delay(n) {
  */
 function initScript() {
   select('body').classList.remove('is-loading');
+  document.querySelectorAll('.current-year').forEach((year) => {
+    year.textContent = new Date().getFullYear();
+  });
   initWindowInnerheight();
   initCheckTouchDevice();
   initHamburgerNav();
@@ -641,10 +644,28 @@ function initMagneticButtons() {
     var bounding = magnetButton.getBoundingClientRect();
     var magnetsStrength = magnetButton.getAttribute("data-strength");
     var magnetsStrengthText = magnetButton.getAttribute("data-strength-text");
-      
+    var targetX = (((event.clientX - bounding.left) / magnetButton.offsetWidth) - 0.5) * magnetsStrength;
+    var targetY = (((event.clientY - bounding.top) / magnetButton.offsetHeight) - 0.5) * magnetsStrength;
+    var aboutContainer = magnetButton.closest(".home-intro");
+
+    if (aboutContainer) {
+      var containerBounds = aboutContainer.getBoundingClientRect();
+      var currentX = parseFloat(gsap.getProperty(magnetButton, "x", "px")) || 0;
+      var currentY = parseFloat(gsap.getProperty(magnetButton, "y", "px")) || 0;
+      var baseLeft = bounding.left - currentX;
+      var baseTop = bounding.top - currentY;
+      var minX = containerBounds.left - baseLeft;
+      var maxX = containerBounds.right - (baseLeft + bounding.width);
+      var minY = containerBounds.top - baseTop;
+      var maxY = containerBounds.bottom - (baseTop + bounding.height);
+
+      targetX = Math.max(minX, Math.min(targetX, maxX));
+      targetY = Math.max(minY, Math.min(targetY, maxY));
+    }
+
     gsap.to( magnetButton, 1.5, {
-        x: ((( event.clientX - bounding.left)/magnetButton.offsetWidth) - 0.5) * magnetsStrength,
-        y: ((( event.clientY - bounding.top)/magnetButton.offsetHeight) - 0.5) * magnetsStrength,
+        x: targetX,
+        y: targetY,
         rotate: "0.001deg",
         ease: Power4.easeOut
     });
@@ -775,6 +796,17 @@ function initStickyCursorWithDelay() {
   });
   $('.single-tile-wrap a, .mouse-pos-list-archive a, .next-case-btn').on('mouseleave', function() {
     $('.mouse-pos-list-btn, .mouse-pos-list-span').removeClass('active-big');
+  });
+  $('.work-tiles .single-tile-wrap a').on('mouseenter', function() {
+    var projectIndex = $(this).closest('li').attr('data-project');
+    var projectImage = $('.float-image-wrap .mouse-pos-list-image-inner[data-index="' + projectIndex + '"]');
+
+    $('.mouse-pos-list-image').addClass('active');
+    $('.float-image-wrap .mouse-pos-list-image-inner').removeClass('visible');
+    projectImage.addClass('visible');
+  });
+  $('.work-tiles .single-tile-wrap a').on('mouseleave', function() {
+    $('.mouse-pos-list-image').removeClass('active');
   });
   $('main').on('mousedown', function() {
     $(".mouse-pos-list-btn, .mouse-pos-list-span").addClass('pressed');
@@ -984,18 +1016,27 @@ function initScrollLetters() {
 
   const roll1 = roll(".big-name .name-wrap", {duration: 18}),
         roll2 = roll(".rollingText02", {duration: 10}, true),
-        scroll = ScrollTrigger.create({
-          trigger: document.querySelector('[data-scroll-container]'),
-          onUpdate(self) {
-            if (self.direction !== direction) {
-              direction *= -1;
-              gsap.to([roll1, roll2], {timeScale: direction, overwrite: true});
-            }
-          }
-        });
+        rolls = [roll1, roll2].filter(Boolean);
+
+  ScrollTrigger.create({
+    trigger: document.querySelector('[data-scroll-container]'),
+    onUpdate(self) {
+      if (self.direction !== direction) {
+        direction *= -1;
+        if (rolls.length) {
+          gsap.to(rolls, {timeScale: direction, overwrite: true});
+        }
+      }
+    }
+  });
 
   // helper function that clones the targets, places them next to the original, then animates the xPercent in a loop to make it appear to roll across the screen in a seamless loop.
   function roll(targets, vars, reverse) {
+    const elements = gsap.utils.toArray(targets);
+    if (!elements.length) {
+      return null;
+    }
+
     vars = vars || {};
     vars.ease || (vars.ease = "none");
     const tl = gsap.timeline({
@@ -1004,7 +1045,6 @@ function initScrollLetters() {
               this.totalTime(this.rawTime() + this.duration() * 10); // otherwise when the playhead gets back to the beginning, it'd stop. So push the playhead forward 10 iterations (it could be any number)
             }
           }), 
-          elements = gsap.utils.toArray(targets),
           clones = elements.map(el => {
             let clone = el.cloneNode(true);
             el.parentNode.appendChild(clone);
@@ -1061,6 +1101,53 @@ function initContactForm() {
           var text_val = $(this).val();
           $(this).parent().toggleClass('not-empty', text_val !== "");
       }).focusout();
+  });
+
+  const contactForm = document.getElementById('contactForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const successMessage = document.getElementById('form-success');
+  const errorMessage = document.getElementById('form-error');
+
+  if (!contactForm || !submitBtn || !successMessage || !errorMessage) {
+    return;
+  }
+
+  contactForm.addEventListener('submit', async function(event) {
+    event.preventDefault();
+
+    if (!contactForm.reportValidity()) {
+      return;
+    }
+
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Sending...';
+    submitBtn.disabled = true;
+    submitBtn.style.opacity = '0.7';
+    successMessage.style.display = 'none';
+    errorMessage.style.display = 'none';
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: 'POST',
+        body: new FormData(contactForm),
+        headers: { Accept: 'application/json' }
+      });
+
+      if (!response.ok) {
+        throw new Error('Form submission failed with status ' + response.status);
+      }
+
+      contactForm.style.display = 'none';
+      successMessage.style.display = 'block';
+      successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } catch (error) {
+      submitBtn.textContent = originalText;
+      submitBtn.disabled = false;
+      submitBtn.style.opacity = '1';
+      errorMessage.style.display = 'block';
+      errorMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      console.error('Form error:', error);
+    }
   });
 
 }
@@ -1413,4 +1500,3 @@ function initScrolltriggerAnimations() {
   }); // End GSAP Matchmedia
 
 }
-
