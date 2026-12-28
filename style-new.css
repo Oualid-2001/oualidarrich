@@ -3621,9 +3621,9 @@ main.touch .case-intro-image .btn-wrap {
    margin-right: 0;
 }
 
-      /* Custom overrides for Oualid */
+      /* Custom overrides for Walid */
       .profile-picture {
-         background-image: url('oualidprofil.jpeg') !important;
+         background-image: url('Oualidpro.svg') !important;
          background-position: top center !important;
       }
       #timeSpan { color: var(--color-gray); }
@@ -3910,9 +3910,9 @@ main.touch .case-intro-image .btn-wrap {
          }
       }
    
-        /* Profile picture in footer — use oualidAbout */
+        /* Use Oualidpro.svg for profile avatars */
         .profile-picture {
-          background-image: url('oualidprofil.jpeg') !important;
+          background-image: url('Oualidpro.svg') !important;
           background-position: top center !important;
         }
         /* Tile images - real project feel */
